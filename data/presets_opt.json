@@ -1,0 +1,26 @@
+{
+ "gemessen_am": "2026-12-14",
+ "schluessel": "typ-n-m-kap-seed",
+ "optima": {
+  "C-24-4-80-3": {
+   "opt": 527,
+   "proven": 1,
+   "status": 0
+  },
+  "D-24-4-80-1": {
+   "opt": 1538,
+   "proven": 1,
+   "status": 0
+  },
+  "C-24-4-95-3": {
+   "opt": 469,
+   "proven": 1,
+   "status": 0
+  },
+  "C-24-4-120-2": {
+   "opt": 468,
+   "proven": 1,
+   "status": 0
+  }
+ }
+}
