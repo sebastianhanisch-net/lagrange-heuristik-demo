@@ -29,13 +29,13 @@ liegt je nach Zelle vorn oder hinten (siehe Befunde und Experiment 4 der App).
 ## Modell
 
 Gegeben sind n Fahrten und m Fahrzeuge, Kosten c<sub>ij</sub>, Verbrauch a<sub>ij</sub> und Kapazität b<sub>i</sub>. Jede Fahrt fährt genau ein Fahrzeug, kein Fahrzeug überschreitet seine Kapazität, die Kosten
-sind zu minimieren (NP-schwer, hier mit `milp` exakt gelöst). Relaxiert wird die Zuordnungsbedingung mit einem Multiplikator λ<sub>j</sub> je Fahrt; es bleiben m Rucksack-Probleme, jedes per eigener dynamischer
+sind zu minimieren (NP-schwer, siehe Yagiura u. a. in der Literatur; zum Vergleich mit `milp` gelöst, bewiesen nur innerhalb des Zeitlimits). Relaxiert wird die Zuordnungsbedingung mit einem Multiplikator λ<sub>j</sub> je Fahrt; es bleiben m Rucksack-Probleme, jedes per eigener dynamischer
 Programmierung gelöst. Der Subgradient ist g<sub>j</sub> = 1 − (Zahl der Fahrzeuge, die Fahrt j in x(λ) wählen); die Schrittlänge ist t = θ·(UB − L)/‖g‖² mit der besten bekannten zulässigen Lösung UB als
-**Ersatzgröße** für den unbekannten Dualwert (Praxisregel ohne Konvergenzbeweis). Die Schrittweite θ startet bei 2 und halbiert sich nach 10 Auswertungen ohne neue beste Schranke. Formeln und Begriffe im Expander
+**Ersatzgröße** für den unbekannten Dualwert (eine Praxisregel; Barahona und Anbil halten fest, dass sie die Voraussetzungen der dort genannten Konvergenzsätze nicht erfüllt, siehe Literatur). Die Schrittweite θ startet bei 2 und halbiert sich nach 10 Auswertungen ohne neue beste Schranke. Formeln und Begriffe im Expander
 **📐 Mathematische Formulierung** der App.
 
-Die Familien Typ C (Verbrauch 5 bis 25, Kosten 10 bis 50, unabhängig) und Typ D (Verbrauch 1 bis 100, Kosten 111 − Verbrauch ± 10) sind **aus dem Gedächtnis nachgebaut und nicht an den Dateien der OR-Library
-geprüft**. Der Regler „Kapazität in % der mittleren Last“ setzt b<sub>i</sub> = ⌊Kapazität/100 · Summe der Verbräuche des Fahrzeugs / m⌋; größer heißt lockerer.
+Die Familien Typ C (Verbrauch 5 bis 25, Kosten 10 bis 50, unabhängig) und Typ D (Verbrauch 1 bis 100, Kosten 111 − Verbrauch ± 10) sind **wie die Typen C und D bei Yagiura, Ibaraki und Glover (2006, Abschnitt 2.2)
+erzeugt**; dort ist die Kapazität 80 % der mittleren Last. Die Testdateien der OR-Library sind nicht verglichen. Der Regler „Kapazität in % der mittleren Last“ setzt b<sub>i</sub> = ⌊Kapazität/100 · Summe der Verbräuche des Fahrzeugs / m⌋; größer heißt lockerer.
 
 ## Methodik
 
@@ -71,7 +71,7 @@ Alle Zahlen stehen in `tests/test_claims.py` und sind dort aus den eingefrorenen
 | Budget gegen `milp`: Typ D, 40 Fahrten, 5 Fahrzeuge, Kapazität 80 %, 5 Instanzen | B = 0,2 s: R1 0,18 % / `milp` 0,35 % (R1 besser 3, gleich 1, `milp` besser 1); B = 0,5 s: R1 0,02 % / `milp` 0,18 % (R1 besser 4, gleich 1, `milp` besser 0); B = 1,0 s: R1 0,02 % / `milp` 0,12 % (R1 besser 3, gleich 2, `milp` besser 0); B = 2,0 s: R1 0,02 % / `milp` 0,12 % (R1 besser 3, gleich 2, `milp` besser 0); B = 5,0 s: R1 0,02 % / `milp` 0,12 % (R1 besser 3, gleich 2, `milp` besser 0). `milp` beweist das Optimum in 10 von 10 Läufen, Median der erreichenden 7,16 s, Bereich 4,27 bis 15,56 s. | `test_budget_zellen` |
 | Budget gegen `milp`: Typ D, 60 Fahrten, 10 Fahrzeuge, Kapazität 80 %, 4 Instanzen | B = 0,2 s: R1 2,43 % / `milp` 7,18 % (R1 besser 4, gleich 0, `milp` besser 0); B = 0,5 s: R1 1,15 % / `milp` 0,92 % (R1 besser 2, gleich 0, `milp` besser 2); B = 1,0 s: R1 0,56 % / `milp` 0,53 % (R1 besser 2, gleich 0, `milp` besser 2); B = 2,0 s: R1 0,29 % / `milp` 0,45 % (R1 besser 3, gleich 0, `milp` besser 1); B = 5,0 s: R1 0,29 % / `milp` 0,34 % (R1 besser 2, gleich 0, `milp` besser 2). `milp` beweist das Optimum in 0 von 4 Läufen innerhalb von 20 s (zensiert); Bezug ist die beste bekannte Lösung. | `test_budget_zellen` |
 | Budget gegen `milp`: Typ D, 100 Fahrten, 10 Fahrzeuge, Kapazität 80 %, 4 Instanzen | B = 0,2 s: R1 4,68 % / `milp` 7,20 % (R1 besser 2, gleich 0, `milp` besser 2); B = 0,5 s: R1 3,75 % / `milp` 2,37 % (R1 besser 0, gleich 1, `milp` besser 3); B = 1,0 s: R1 1,63 % / `milp` 0,63 % (R1 besser 0, gleich 0, `milp` besser 4); B = 2,0 s: R1 0,30 % / `milp` 0,39 % (R1 besser 3, gleich 0, `milp` besser 1); B = 5,0 s: R1 0,13 % / `milp` 0,18 % (R1 besser 2, gleich 0, `milp` besser 2). `milp` beweist das Optimum in 0 von 4 Läufen innerhalb von 20 s (zensiert); Bezug ist die beste bekannte Lösung. | `test_budget_zellen` |
-| Wie lange rechnet R1 im Budget-Experiment? | R1 endet vor dem Budget, wenn die Schrittweite θ unter 10<sup>-4</sup> fällt: bei B = 5 s nach 44 bis 444 Auswertungen, 0,07 bis 4,44 s Wanduhr (Richtwerte); die Zahl von R1 ändert sich dann mit mehr Budget nicht. | `test_budget_zellen` |
+| Wie lange rechnet R1 im Budget-Experiment? | R1 endet vor dem Budget, wenn die Schrittweite θ unter 10<sup>-4</sup> fällt oder die Lösung bewiesen optimal ist. Bei B = 5 s: nach 44 bis 444 Auswertungen, 0,07 bis 4,44 s Wanduhr (Richtwerte); 23 der 24 Läufe enden wegen θ (248 bis 444 Auswertungen), einer (Typ C, 40 Fahrten) nach 44, weil er bewiesen optimal war. Die Kosten von R1 ändern sich dann mit mehr Budget nicht. | `test_budget_zellen` |
 
 **Voraussetzungen der Budget-Zeilen:** Kapazität 80 %, 4 bis 6 Instanzen je Zelle (Zählungen, keine Signifikanz), `milp` ohne Warmstart und mit einem Faden, eine Maschine, Wanduhr (Richtwerte, auf dem Rechner liefen andere Programme), Python-Eigenbau gegen C++-Löser; „gleiche Zeit“ ohne Budgetangabe ist keine Aussage. Bei kleinem Budget liefert `milp` oft nur die erste gefundene Lösung (Typ C 100×10, B = 0,2 s: 38,53 %). Tabelle eingefroren („gemessen am 2026-12-14, nicht neu gerechnet“): `--check` rechnet Sekunden-Budgets nicht neu, der Test prüft Struktur, Zählungen und Bänder. Eine Aussage der Vormessung zu Typ D 100×10 gilt nur für deren Löseraufruf (anderer Aufruf als `milp`) und wird hier nicht wiederholt.
 
@@ -87,7 +87,7 @@ Der Plan nannte Erwartungswerte aus Vormessungen auf einem belasteten Rechner. D
 * **Experiment 6** heißt nun „Wie empfindlich ist die Reparatur gegen θ0 und die Halbierung?“; das Hauptergebnis ist, dass bei 12 Instanzen **kein Effekt nachweisbar** ist, ein Fehlschlag der Übertragung wurde nicht gemessen und wird nicht behauptet.
 * **Warten.** Für τ = 0,99 und K ≥ k<sub>τ</sub> ist das Fenster (c) gleich den ersten K Auswertungen (b): dort sagt der Vergleich (c) gegen (b) nichts über die Nähe zu L*; die Tabelle nennt die Zahl dieser Instanzen
   und die Spalte (a) „ohne Lösung“.
-* **Primal-Rückgewinnung.** Die ergodische Mittelung (Literatur: Larsson, Patriksson und Strömberg 1999; Barahona und Anbil 2000) ist hier nur in der einfachsten Fassung gemessen (Spalte (e): eine Reparatur des
+* **Primal-Rückgewinnung.** Die ergodische Mittelung (Larsson, Patriksson und Strömberg 1999) und das verwandte Volume-Verfahren (Barahona und Anbil) sind hier nur in der einfachsten Fassung gemessen (Spalte (e): eine Reparatur des
   ungewichteten Mittels). Eine eigene Vormessung gab es nur an einer Block-Familie, nicht an GAP; sie steht nicht in dieser Demo.
 * **Zahl der Versuche beim Greedy.** Eine Kontrolle beim Gegenlesen (eigener Code, andere Störung) fand für den Greedy mit 200 gestörten Starts höhere Lücken als hier gemessen; die Zahlen hängen an der Art der Störung (hier gleichverteilt, 5 % der mittleren Kosten) und sind nicht übertragbar. Bei 20 % Rauschen liegt der Greedy hier bei 4,68 % bzw. 3,00 %.
 * **Greedy ohne Leiter (32 von 48)** hängt an der Ausgestaltung des Regrets (hier mit Verdrängung als letzter Hilfe); eine einfachere Regret-Regel scheitert nach einer Nachzählung beim Gegenlesen noch öfter, das ist in dieser Demo nicht gemessen.
@@ -99,9 +99,9 @@ Der Plan nannte Erwartungswerte aus Vormessungen auf einem belasteten Rechner. D
 * Greedy ist eine Einstellung, keine Eigenschaft von GAP: andere Wunschzahlen und eine andere Leiter geben andere Zahlen. Eine stärkere Heuristik (Tabu-Suche) ist nicht gemessen.
 * `milp` läuft ohne Warmstart und ohne abstimmbaren Aufruf; ein abgestimmter Löseraufruf kann anders liegen. Sekunden sind Richtwerte dieses Rechners, Python-Eigenbau und C++-Löser skalieren verschieden;
   in der Cloud kann die Reihenfolge anders sein.
-* Gemessen sind nur die genannten Zellen; Typ C ab 150×10 und Typ D 400×10 nicht; die Familien sind nicht an Bibliotheksdateien geprüft.
+* Gemessen sind nur die genannten Zellen; Typ C ab 150×10 und Typ D 400×10 nicht; die Familien sind nicht mit Bibliotheksdateien verglichen.
 * Die Kontrolle zum Warten hat 24 Instanzen (Kapazität 80 %); λ der Störung ist erst im Rückblick bekannt.
-* Die Schranke wird mit UB als Ersatzgröße im Schritt aufgebaut; Konvergenz ist nicht bewiesen, L(λ) fällt zwischendurch.
+* Die Schranke wird mit UB als Ersatzgröße im Schritt aufgebaut; die von Barahona und Anbil genannten Konvergenzsätze greifen dafür nicht, L(λ) fällt zwischendurch.
 
 ## Abgrenzung
 
@@ -114,14 +114,13 @@ Der Plan nannte Erwartungswerte aus Vormessungen auf einem belasteten Rechner. D
 
 ## Literatur
 
-Aus der Literatur, Zusammenfassung gelesen, **vor einer Veröffentlichung am Original zu prüfen**; keine Neuheitsaussage. Lesestufen: K = Kernaussage in einer Zusammenfassung bestätigt, S = Sekundärquelle.
+Keine Neuheitsaussage. Gelesen sind die verlinkten Arbeiten; was mit „zitiert nach“ steht, ist im Original nicht gelesen.
 
-* Geoffrion 1974, Math. Programming Study 2, 82–114 (K, über Folgearbeiten): Dualwert gleich LP über der konvexen Hülle der Teilproblem-Lösungen.
-* Held und Karp 1970/71 (K): Aufstieg auf der Lagrange-Schranke (Rundreise-Problem); die Subgradienten-Formulierung stammt von Held, Wolfe und Crowder 1974.
-* Fisher, Jaikumar und Van Wassenhove 1986, Management Science 32(9) (S): Multiplikator-Anpassungsverfahren für die verallgemeinerte Zuordnung in einem Branch-and-Bound.
-* Beasley 1990, Naval Research Logistics 37(1) (K, Abstract gelesen): Lagrange-Heuristik für Set Covering; Beasley 1993 nicht eingesehen.
-* Caprara, Fischetti und Toth 1999, Operations Research 47(5) (S, Aussage der Autoren): Lagrange-Heuristik für Set Covering.
-* Larsson, Patriksson und Strömberg 1999, Math. Programming 86 (S) und Barahona und Anbil 2000, Math. Programming 87 (K): ergodische Mittel und Volume-Verfahren zur Primal-Rückgewinnung.
+* M. Guignard, S. Kim: [Lagrangean decomposition for integer programming: theory and applications](https://www.numdam.org/item/RO_1987__21_4_307_0/), RAIRO. Recherche opérationnelle 21(4), 1987, 307–323. Lemma 1 (nach Geoffrion 1974): der Wert des Lagrange-Duals ist der eines linearen Programms über der konvexen Hülle der Teilproblem-Lösungen.
+* F. Barahona, R. Anbil: [On some difficult linear programs coming from set partitioning](https://optimization-online.org/wp-content/uploads/2001/01/265.pdf), Preprint, Optimization Online 265. Schrittregel nach Held, Wolfe und Crowder (1974, zitiert nach Barahona und Anbil), Volume-Verfahren (F. Barahona, R. Anbil, Mathematical Programming 87, 2000, zitiert nach dem Preprint) und Heuristiken zur Mengenüberdeckung, darunter Caprara, Fischetti und Toth (1999, zitiert nach Barahona und Anbil).
+* D. G. Cattrysse, L. N. Van Wassenhove: [A survey of algorithms for the generalized assignment problem](https://ageconsearch.umn.edu/record/272389/files/erasmus207.pdf), Report 9010/A, Erasmus-Universität Rotterdam, 1990. Dort beschrieben: das Multiplikator-Anpassungsverfahren von Fisher, Jaikumar und Van Wassenhove (1986, zitiert nach diesem Bericht) in einem Branch-and-Bound.
+* T. Larsson, M. Patriksson, A.-B. Strömberg: [Ergodic, primal convergence in dual subgradient schemes for convex programming](https://www.math.chalmers.se/~mipat/LATEX/Dualerg.pdf), Mathematical Programming 86, 1999, 283–312. Für konvexe Aufgaben streben geeignet gewichtete Mittel der Teilproblem-Lösungen gegen die Lösungsmenge der Ausgangsaufgabe.
+* M. Yagiura, T. Ibaraki, F. Glover: [A path relinking approach with ejection chains for the generalized assignment problem](https://leeds-faculty.colorado.edu/glover/article%20-%20Ejection%20Chains%20&%20Path%20Relinking%20for%20GAP%20YagiuraIbarakiGloverEJOR2006.pdf), European Journal of Operational Research 169, 2006, 548–569. NP-Schwere und die Instanztypen (Abschnitt 2.2).
 
 ## Verifikation
 

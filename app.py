@@ -156,7 +156,7 @@ with st.expander("So funktioniert die Reparatur aus Preisen", expanded=True):
    weniger kosten, als der Preis zahlt, die beste Menge, die in seine Kapazität passt (ein Rucksack-Problem, hier per dynamischer Programmierung). Das ergibt eine Lösung x(λ), die jede
    Kapazität einhält, aber nicht jede Fahrt genau einmal deckt, und den Wert **L(λ)**, eine untere Schranke für die Kosten jeder zulässigen Lösung.
 2. **Preise anpassen (Subgradienten-Verfahren).** Doppelt gedeckte Fahrten werden billiger, offene teurer: λ ← λ + t·g mit g_j = 1 − (Zahl der Fahrzeuge, die j wählen). Die Schrittlänge ist
-   t = θ·(UB − L)/‖g‖²; UB, die beste bekannte zulässige Lösung, ersetzt den unbekannten Dualwert (**Praxisregel ohne Konvergenzbeweis**), und θ wird halbiert, wenn die Schranke 10 Auswertungen
+   t = θ·(UB − L)/‖g‖²; UB, die beste bekannte zulässige Lösung, ersetzt den unbekannten Dualwert (eine **Praxisregel**, die nach Barahona und Anbil die Voraussetzungen der dort genannten Konvergenzsätze nicht erfüllt, siehe Literatur im 📐-Expander), und θ wird halbiert, wenn die Schranke 10 Auswertungen
    lang nicht besser wurde. L(λ) steigt dabei nicht von Schritt zu Schritt.
 3. **Reparieren.** Aus x(λ) wird eine zulässige Lösung: jede mehrfach gedeckte Fahrt behält ihr billigstes Fahrzeug (die Kapazität kann dabei nicht verletzt werden), die offenen Fahrten ergänzt
    ein Regret-Greedy (mit einer Leiter für das Gewicht der Kapazität, bei Bedarf Verdrängung). **Dieselbe Ergänzungsroutine** startet beim Greedy aus der leeren Zuordnung: der Unterschied
@@ -315,9 +315,9 @@ st.plotly_chart(V.build_warten([sp[key]["name"] for key in sp], [sp[key]["mean"]
 kind, text = ev.verdict_warten(a8, tau, K)
 getattr(st, kind)(text)
 st.markdown(
-    "**Primal-Rückgewinnung (ergodisches Mittel).** In der Literatur werden aus einem Subgradienten-Aufstieg primale Lösungen oft über **gemittelte** Teilproblem-Lösungen gewonnen "
-    "(ergodische Folge: Larsson, Patriksson und Strömberg, Math. Programming 86, 1999; Volume-Verfahren: Barahona und Anbil, Math. Programming 87, 2000; aus der Literatur, Zusammenfassung gelesen, "
-    "vor Veröffentlichung am Original prüfen). Das Mittel ist nur im Grenzwert zulässig und braucht Gewichte aus den Schrittweiten. Hier gemessen ist nur die einfachste Fassung, Spalte (e): eine Reparatur des "
+    "**Primal-Rückgewinnung (ergodisches Mittel).** Aus einem Subgradienten-Aufstieg lassen sich primale Lösungen über **gemittelte** Teilproblem-Lösungen gewinnen: Für konvexe Aufgaben zeigen "
+    "Larsson, Patriksson und Strömberg (Mathematical Programming 86, 1999), dass bei geeigneten Schrittlängen gewichtete Mittel gegen die Lösungsmenge der Ausgangsaufgabe streben; Barahona und Anbil "
+    "erweitern das Subgradienten-Verfahren zum Volume-Verfahren, das neben den Dualwerten näherungsweise Lösungen der LP-Relaxation liefert. Hier sind die Variablen ganzzahlig, ein Mittel ist im Allgemeinen gebrochen und muss noch repariert werden. Gemessen ist nur die einfachste Fassung, Spalte (e): eine Reparatur des "
     "ungewichteten Mittels über das Fenster. Schrittgewichtete Mittel sind an GAP **nicht** gemessen; eine eigene Vormessung gab es nur an einer Block-Familie, nicht an GAP, und sie gehört nicht zu dieser Demo."
 )
 
@@ -418,14 +418,14 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Wo es steht |
 |---|---|---|
 | **Der Greedy ist eine Einstellung, keine Eigenschaft von GAP.** | Mit einer Stufe scheitert er in {s5['einstufig_scheitert']} von {s5['n_alle']} Instanzen, mit Leiter in {s5['leiter_scheitert']}; ein anderer Greedy gibt andere Zahlen. | Experiment „Gleiche Ergänzung“ |
-| **UB als Ziel ist eine Ersatzgröße.** | Der Schritt t = θ(UB − L)/‖g‖² hat ohne den Dualwert keinen Konvergenzbeweis (Praxisregel); L(λ) fällt zwischendurch. | „So funktioniert“, Verlauf oben |
+| **UB als Ziel ist eine Ersatzgröße.** | Der Schritt t = θ(UB − L)/‖g‖² ist eine Praxisregel: Mit UB statt des Dualwerts sind nach Barahona und Anbil die Voraussetzungen der dort genannten Konvergenzsätze verletzt; L(λ) fällt zwischendurch. | „So funktioniert“, Verlauf oben |
 | **Das Optimum ist nicht überall bewiesen.** | Im Raster bewies `milp` {s5['n_bewiesen']} von {s5['n_alle']} Optima innerhalb von {de(T.H5_LIMIT, 0)} s; auf den großen Typ-D-Zellen im Budget-Experiment gilt die beste bekannte Lösung als Bezug. | Experimente „Gleiche Ergänzung“, „Budget“ |
 | **`milp` ohne Warmstart und ohne abstimmbare Einstellung.** | Ein abgestimmter Löseraufruf (Warmstart, Heuristik-Aufwand, anderer Löser) kann anders liegen; hier ist nichts davon gemessen. | Experiment „Budget“ |
 | **Sekunden sind Richtwerte.** | Die Wanduhr hängt vom Rechner und seiner Auslastung ab, Python-Eigenbau und C++-Löser skalieren verschieden; in der Cloud kann die Reihenfolge anders sein. | Experiment „Budget“ |
-| **Gemessen sind nur diese Zellen.** | Typ C und D, 20 bis 100 Fahrten, 5 und 10 Fahrzeuge, Kapazität 80 und 90 % (Budget: nur 80 %, 4 bis 6 Instanzen je Zelle); Typ C ab 150×10 und Typ D 400×10 nicht gemessen; die Typen sind aus dem Gedächtnis nachgebaut, nicht an Bibliotheksdateien geprüft. | alle Experimente |
+| **Gemessen sind nur diese Zellen.** | Typ C und D, 20 bis 100 Fahrten, 5 und 10 Fahrzeuge, Kapazität 80 und 90 % (Budget: nur 80 %, 4 bis 6 Instanzen je Zelle); Typ C ab 150×10 und Typ D 400×10 nicht gemessen; die Typen sind wie bei Yagiura u. a. (2006, Abschnitt 2.2) erzeugt, nicht mit Bibliotheksdateien verglichen. | alle Experimente |
 | **Die Reparatur ist nicht der Löser.** | Sie ist nicht in jeder Instanz optimal, und die Schranke beweist es nur selten. | Experiment „Die Reparatur ist nicht der Löser“ |
 | **Die Kontrolle zum Warten ist klein.** | 24 Instanzen, nur Kapazität 80 %; bei großem K überlappen sich die Fenster; λ_beste ist erst im Rückblick bekannt. | Experiment „Wie lange warten?“ |
-| **Der Greedy ist keine stärkere Heuristik.** | Ein Greedy mit 200 gestörten Starts wurde kontrolliert; stärkere Heuristiken (Tabu-Suche, Beasley-Varianten für Set Covering) sind nicht gemessen. | Experiment „Gleiche Ergänzung“ |
+| **Der Greedy ist keine stärkere Heuristik.** | Ein Greedy mit 200 gestörten Starts wurde kontrolliert; stärkere Heuristiken (etwa Tabu-Suche) sind nicht gemessen. | Experiment „Gleiche Ergänzung“ |
 | **Abgrenzung zu Nachbarn.** | `kapazitierte-standortplanung-demo` baut schon aus Preisen eine primale Heuristik (Regret, Verschieben, Tauschen); `loeser-oder-heuristik-demo` vergleicht Löser und Heuristik am Set Covering. Neu ist hier nur die Messung gegen einen Greedy mit gleicher Ergänzung, gegen das bewiesene Optimum auf GAP, die Kontrolle des Wartens und das Zeitbudget gegen `milp`. | – |
 """
 )
@@ -484,7 +484,7 @@ Schwache Dualität: $L(\lambda) \le$ Optimum für jedes $\lambda$; $L$ ist konka
 
 $$g_j = 1 - \sum_{i=1}^{m} x_{ij}(\lambda), \qquad \lambda^{k+1} = \lambda^{k} + t_k\, g^{k}, \qquad t_k = \theta_k\,\frac{UB - L(\lambda^{k})}{\lVert g^{k}\rVert^{2}}$$
 
-$\theta_k$ ist die Schrittweite (Start $\theta_0$, halbiert nach 10 Auswertungen ohne neue beste Schranke), $t_k$ die Schrittlänge. $UB$ ersetzt den unbekannten Wert $L^*$ im Polyak-Schritt: Praxisregel ohne Konvergenzbeweis.
+$\theta_k$ ist die Schrittweite (Start $\theta_0$, halbiert nach 10 Auswertungen ohne neue beste Schranke), $t_k$ die Schrittlänge. $UB$ ersetzt den unbekannten Wert $L^*$ im Polyak-Schritt: eine Praxisregel (Barahona und Anbil: sie verletzt die Voraussetzungen der dort genannten Konvergenzsätze).
 
 **Reparatur.** Eine mehrfach gedeckte Fahrt $j$ behält das Fahrzeug $\arg\min_{i:\,x_{ij}(\lambda)=1} c_{ij}$; die offenen Fahrten ergänzt ein Regret-Greedy mit Wunschzahl $f_{ij} = c_{ij} + \kappa\,\bar c\,a_{ij}/b_i$ ($\bar c$ mittlere Kosten, $\kappa \in \{0,1,2,4,8,16\}$: erste Stufe, die gelingt).
 
@@ -496,10 +496,11 @@ Sind alle Kosten ganzzahlig und gilt $UB \le \lceil \max_k L(\lambda^k) \rceil$,
 
 **Was fehlt.** Das Modell ist vollständig; nicht dargestellt sind die Rucksack-Rekursion der dynamischen Programmierung, die Verdrängung (`eject`) und die Nachbesserung (Verschieben und Tauschen), sie stehen in `lgh_algorithm.py`.
 
-**Literatur** (aus der Literatur, Zusammenfassung gelesen, vor Veröffentlichung am Original prüfen): Geoffrion 1974, Math. Programming Study 2, 82–114 (der Dual ist das LP über der konvexen Hülle der Rucksack-Lösungen,
-geschnitten mit den relaxierten Bedingungen; gleich der LP-Relaxation, wenn die Rucksack-Mengen die Ganzzahligkeitseigenschaft haben; die LP-Relaxation eines Rucksacks ist nicht ganzzahlig, der Dual kann hier also stärker sein); Held und Karp 1971, Math. Programming 1, 6–25
-(Aufstieg auf der Lagrange-Schranke beim Rundreise-Problem; Subgradienten-Formulierung: Held, Wolfe und Crowder 1974); Fisher, Jaikumar und Van Wassenhove 1986, Management Science 32(9), 1095–1103 (Multiplikator-Anpassungsverfahren für die verallgemeinerte Zuordnung in einem Branch-and-Bound); Beasley 1993, Kapitel in Reeves (Hrsg.), Modern Heuristic Techniques
-for Combinatorial Problems (Lagrange-Heuristiken); Caprara, Fischetti und Toth 1999, Operations Research 47(5), 730–743 (Lagrange-Heuristik für Set Covering). Eine Neuheitsaussage ist damit nicht verbunden.
+**Literatur** (keine Neuheitsaussage; „zitiert nach“ heißt: Original nicht gelesen). M. Guignard, S. Kim, [RAIRO 21(4), 1987](https://www.numdam.org/item/RO_1987__21_4_307_0/), Lemma 1 (nach Geoffrion 1974): der Dualwert ist das LP über der konvexen
+Hülle der Rucksack-Lösungen, geschnitten mit den relaxierten Bedingungen. F. Barahona, R. Anbil, [Preprint, Optimization Online 265](https://optimization-online.org/wp-content/uploads/2001/01/265.pdf): Schrittregel nach Held, Wolfe und Crowder (1974, zitiert nach
+Barahona und Anbil), Volume-Verfahren, Heuristiken zur Mengenüberdeckung (darunter Caprara, Fischetti und Toth 1999, zitiert nach Barahona und Anbil). D. G. Cattrysse, L. N. Van Wassenhove, [Report 9010/A, 1990](https://ageconsearch.umn.edu/record/272389/files/erasmus207.pdf):
+Multiplikator-Anpassungsverfahren von Fisher, Jaikumar und Van Wassenhove (1986, zitiert nach diesem Bericht). T. Larsson, M. Patriksson, A.-B. Strömberg, [Mathematical Programming 86, 1999](https://www.math.chalmers.se/~mipat/LATEX/Dualerg.pdf): ergodische Mittel.
+M. Yagiura, T. Ibaraki, F. Glover, [European Journal of Operational Research 169, 2006](https://leeds-faculty.colorado.edu/glover/article%20-%20Ejection%20Chains%20&%20Path%20Relinking%20for%20GAP%20YagiuraIbarakiGloverEJOR2006.pdf): NP-Schwere, Instanztypen C und D.
         """
     )
 

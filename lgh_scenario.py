@@ -3,7 +3,7 @@
 n Fahrten sind auf m Fahrzeuge zu verteilen: c[i, j] Kosten, a[i, j] Verbrauch an Fahrzeugkapazität (beides Rechenwerte, keine Euro oder Stunden),
 b[i] Kapazität des Fahrzeugs i (ganzzahlig). Jede Fahrt fährt genau ein Fahrzeug, kein Fahrzeug überschreitet seine Kapazität, die Kosten sind zu minimieren.
 
-Zwei Familien nach dem Muster der bekannten GAP-Typen C und D, aus dem Gedächtnis nachgebaut und NICHT an den Dateien der OR-Library geprüft:
+Zwei Familien wie die GAP-Typen C und D bei Yagiura, Ibaraki und Glover (2006, Abschnitt 2.2); nicht mit den Dateien der OR-Library verglichen:
   Typ C: Verbrauch a in U[5, 25], Kosten c in U[10, 50], beide unabhängig.
   Typ D: Verbrauch a in U[1, 100], Kosten c = 111 - a + U[-10, 10]: wer wenig verbraucht, kostet viel (Kosten gegenläufig zum Verbrauch).
 Kapazität b_i = floor(kap / 100 * Summe_j a_ij / m), der Regler heißt „Kapazität in % der mittleren Last“ (größer = lockerer).

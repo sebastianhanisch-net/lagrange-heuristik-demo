@@ -6,7 +6,7 @@ Dual-Optimum per Spaltengenerierung (`dual_opt`), Referenzlöser (`solve_milp`).
 
 **Relaxiert** wird die Zuordnung (Multiplikator λ_j je Fahrt, frei im Vorzeichen); es bleiben m Rucksäcke ohne Integralitätseigenschaft (eigene DP). L(λ) = Σ_j λ_j + Σ_i min_{x_i} (c_i − λ) x_i.
 Subgradient g_j = 1 − (Zahl der Fahrzeuge, die j in x(λ) wählen). Schritt t = θ (UB − L) / ‖g‖² mit UB = beste bekannte zulässige Lösung: **UB ist eine Ersatzgröße** (Polyak braucht
-den Dualwert L*), die Praxisregel von Held u. a. ohne Konvergenzbeweis.
+den Dualwert L*), die Praxisregel nach Held, Wolfe und Crowder (zitiert nach Barahona und Anbil).
 
 Gleichstandsregeln sind fest (erster Index), damit die Pfade auf jeder Plattform dieselben sind: im Rucksack nimmt die DP einen Gegenstand nur bei echter Verbesserung; bei Gleichstand der
 Wunschzahlen gilt das kleinste Fahrzeug, beim Regret die kleinste Fahrt."""

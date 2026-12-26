@@ -311,6 +311,12 @@ def test_budget_zellen(budget):
     wall = [e["R1_wall"] for z in budget["zeilen"] for e in z["zeilen"] if e["B"] == 5.0]
     assert 0 < min(wall) < 1.0 and max(wall) < 5.0
     in_readme("nach 44 bis 444 Auswertungen")
+    # Endegrund: nur der 44er-Lauf erreicht das bewiesene Optimum vor dem θ-Abbruch, die übrigen 23 Läufe enden nach 248 bis 444 Auswertungen
+    kurz = [(z, e) for z in budget["zeilen"] for e in z["zeilen"] if e["B"] == 5.0 and e["R1_iters"] == 44]
+    assert len(kurz) == 1 and kurz[0][0]["ref_proven"] and kurz[0][1]["R1"] == kurz[0][0]["ref"]
+    lang = [i for i in its if i != 44]
+    assert len(its) == 24 and len(lang) == 23 and (min(lang), max(lang)) == (248, 444)
+    in_readme("23 der 24 Läufe enden wegen θ (248 bis 444 Auswertungen)")
 
 
 def test_budget_zeit_bis_optimum_zensierte_nie_als_limit(budget):
