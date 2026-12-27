@@ -212,6 +212,7 @@ def test_spaeter_importiertes_modul_wird_erfasst_und_nachgeladen(app_ordner):
     app = str(app_ordner / "app.py")
     MF.aktualisieren(app)
     schreibe(app_ordner, spaeter, "B = 1\n", 10**18)
+    importlib.invalidate_caches()                          # neu angelegte Datei, sonst übersieht der Import sie gelegentlich
     m = importlib.import_module(spaeter)
     assert MF.aktualisieren(app) == []                     # erster Anblick: nur Stand merken
     schreibe(app_ordner, spaeter, "B = 2\n", 10**18 + 5_000_000_000)
